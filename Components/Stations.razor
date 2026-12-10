@@ -1,0 +1,156 @@
+@page "/"
+@inject StationStore Store
+
+<header class="top">
+    <div class="shell top-inner">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>InfraRede</div>
+        <span class="demo-label">Demonstração local</span>
+    </div>
+</header>
+
+<main class="shell">
+    <div class="page-heading">
+        <div>
+            <h1>Cadastro de estações</h1>
+            <p>Consulte e gerencie os registros da rede.</p>
+        </div>
+        <button class="primary" type="button" @onclick="StartNew" disabled="@(draft is not null || pendingDelete is not null)">+ Nova estação</button>
+    </div>
+
+    <div class="notice"><strong>Dados fictícios.</strong> Ao reiniciar a aplicação, os registros de exemplo são restaurados.</div>
+
+    @if (message is not null)
+    {
+        <p class="feedback" role="status">@message</p>
+    }
+
+    @if (draft is not null)
+    {
+        <section class="panel editor" aria-labelledby="editor-title">
+            <h2 id="editor-title">@(editId.HasValue ? "Editar estação" : "Nova estação")</h2>
+            <EditForm Model="draft" OnValidSubmit="Save" FormName="station-edit">
+                <DataAnnotationsValidator />
+                <div class="form-grid">
+                    <div><label for="code">Identificação</label><InputText id="code" @bind-Value="draft.Code" maxlength="24" /><ValidationMessage For="() => draft.Code" /></div>
+                    <div><label for="address">Endereço da estação</label><InputText id="address" @bind-Value="draft.Address" maxlength="120" placeholder="Logradouro, número e bairro" /><ValidationMessage For="() => draft.Address" /></div>
+                    <div><label for="city">Município / UF</label><InputText id="city" @bind-Value="draft.City" maxlength="70" /><ValidationMessage For="() => draft.City" /></div>
+                    <div><label for="cep">CEP</label><InputText id="cep" @bind-Value="draft.Cep" inputmode="numeric" maxlength="9" /><ValidationMessage For="() => draft.Cep" /></div>
+                    <div><label for="latitude">Latitude (graus decimais)</label><InputText id="latitude" @bind-Value="draft.Latitude" inputmode="decimal" placeholder="Ex.: -23,1234" /><ValidationMessage For="() => draft.Latitude" /></div>
+                    <div><label for="longitude">Longitude (graus decimais)</label><InputText id="longitude" @bind-Value="draft.Longitude" inputmode="decimal" placeholder="Ex.: -51,1234" /><ValidationMessage For="() => draft.Longitude" /></div>
+                    <div><label for="altitude">Altitude (m)</label><InputText id="altitude" @bind-Value="draft.Altitude" inputmode="decimal" /><ValidationMessage For="() => draft.Altitude" /></div>
+                    <div><label for="type">Tipo de estação</label><InputSelect id="type" @bind-Value="draft.Type">
+                        @foreach (var type in Enum.GetValues<StationType>()) { <option value="@type">@type</option> }
+                    </InputSelect></div>
+                    <div><label for="access">Meio de acesso do assinante</label><InputSelect id="access" @bind-Value="draft.Access">
+                        @foreach (var access in Enum.GetValues<AccessMethod>()) { <option value="@access">@AccessLabel(access)</option> }
+                    </InputSelect></div>
+                </div>
+                @if (formError is not null) { <p class="error" role="alert">@formError</p> }
+                <div class="actions"><button class="primary" type="submit">Salvar estação</button><button type="button" @onclick="CloseEditor">Cancelar</button></div>
+            </EditForm>
+        </section>
+    }
+
+    @if (pendingDelete is not null)
+    {
+        <section class="panel editor" aria-labelledby="delete-title">
+            <h2 id="delete-title">Excluir estação @pendingDelete.Code?</h2>
+            <p>O registro será removido da lista da demonstração.</p>
+            <div class="actions"><button class="danger" @onclick="Delete">Confirmar exclusão</button><button @onclick="() => pendingDelete = null">Cancelar</button></div>
+        </section>
+    }
+
+    @{
+        var all = Store.List();
+        var query = search.Trim();
+        var filtered = all.Where(station => station.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || station.City.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || station.Address.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
+    <section class="panel listing" aria-labelledby="list-title">
+        <div class="list-header">
+            <div><h2 id="list-title">Estações cadastradas</h2><p class="count">@filtered.Length de @all.Length registros</p></div>
+            <div class="search"><label for="station-search">Buscar estações</label><input id="station-search" type="search" placeholder="Identificação, município ou endereço" @bind="search" @bind:event="oninput" /></div>
+        </div>
+        <div class="table-wrap" tabindex="0" aria-label="Tabela de estações">
+            <table>
+                <thead><tr><th scope="col">Estação</th><th scope="col">Endereço da estação</th><th scope="col">Município / UF</th><th scope="col">CEP</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Altitude (m)</th><th scope="col">Tipo de estação</th><th scope="col">Meio de acesso do assinante</th><th scope="col">Ações</th></tr></thead>
+                <tbody>
+                    @foreach (var station in filtered)
+                    {
+                        <tr @key="station.Id">
+                            <th scope="row">@station.Code</th><td>@station.Address</td><td>@station.City</td><td>@station.Cep</td><td>@FormatDecimal(station.Latitude)</td><td>@FormatDecimal(station.Longitude)</td><td>@FormatDecimal(station.Altitude)</td><td>@station.Type</td><td>@AccessLabel(station.Access)</td>
+                            <td class="row-actions"><button type="button" aria-label="Editar @station.Code" @onclick="() => StartEdit(station)" disabled="@(draft is not null || pendingDelete is not null)">Editar</button><button type="button" class="delete-link" aria-label="Excluir @station.Code" @onclick="() => AskDelete(station)" disabled="@(draft is not null || pendingDelete is not null)">Excluir</button></td>
+                        </tr>
+                    }
+                    @if (filtered.Length == 0)
+                    {
+                        <tr><td class="empty" colspan="10">Nenhuma estação encontrada.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+@code {
+    private string search = "";
+    private string? message;
+    private string? formError;
+    private StationDraft? draft;
+    private Guid? editId;
+    private Station? pendingDelete;
+
+    private void StartNew() => OpenEditor(new StationDraft(), null);
+
+    private void StartEdit(Station station) => OpenEditor(StationDraft.From(station), station.Id);
+
+    private void OpenEditor(StationDraft stationDraft, Guid? id)
+    {
+        message = null;
+        formError = null;
+        editId = id;
+        draft = stationDraft;
+    }
+
+    private void CloseEditor()
+    {
+        draft = null;
+        editId = null;
+    }
+
+    private void Save()
+    {
+        if (draft is null) return;
+
+        formError = Store.Save(editId, draft);
+        if (formError is not null) return;
+
+        message = editId.HasValue ? "Estação atualizada." : "Estação cadastrada.";
+        search = "";
+        CloseEditor();
+    }
+
+    private void AskDelete(Station station)
+    {
+        message = null;
+        pendingDelete = station;
+    }
+
+    private void Delete()
+    {
+        if (pendingDelete is null) return;
+
+        message = Store.Delete(pendingDelete.Id) ? "Estação excluída." : "A estação já havia sido removida.";
+        pendingDelete = null;
+    }
+
+    private static string AccessLabel(AccessMethod access) => access switch
+    {
+        AccessMethod.CaboCoaxial => "Cabo coaxial",
+        AccessMethod.CaboMetálico => "Cabo metálico",
+        _ => access.ToString()
+    };
+
+    private static string FormatDecimal(decimal value) => value.ToString(StationDraft.DisplayCulture);
+}

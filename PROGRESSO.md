@@ -1,0 +1,12 @@
+# Progresso do InfraRede
+
+## Demonstração
+
+- CRUD de estações em C# e Blazor Server, com dados fictícios em memória.
+- Campos básicos alinhados à aba Informações Gerais de Estação do formulário de 2026.
+- Busca, validação de identificação duplicada e aceitação de ponto ou vírgula em coordenadas e altitude.
+- Verificado no navegador com cadastro, edição, busca, exclusão e entradas inválidas.
+
+## Projeto oficial
+
+A primeira sessão começa com revisão e aprovação do plano. A demonstração ainda não inclui autenticação, banco de dados, enlaces, exportação ou o validador da coleta. O suporte ao formulário legado `.xls` precisa ser definido antes de implementar a importação.
