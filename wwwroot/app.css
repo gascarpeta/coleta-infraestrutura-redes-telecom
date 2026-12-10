@@ -32,9 +32,9 @@ h2 { font-size: 1.16rem; }
 .feedback { background: #fff; }
 .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 17px; }
 .editor, .list-header { padding: 19px 21px; }
-.list-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px; }
+.list-header { padding-bottom: 13px; }
+.list-controls { display: grid; grid-template-columns: minmax(220px, 1.75fr) minmax(130px, 1fr) minmax(145px, 1fr); gap: 12px; padding: 0 21px 16px; }
 .count { font-size: .88rem; }
-.search { width: min(100%, 305px); }
 .form-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px 16px; }
 label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 5px; }
 input, select { width: 100%; min-height: 39px; padding: 8px 10px; color: #172b2b; border: 1px solid #aebfba; border-radius: 6px; background: #fff; }
@@ -65,4 +65,6 @@ tbody tr:hover { background: #f8fbf9; }
     main { padding-top: 26px; }
     .form-grid { grid-template-columns: 1fr; }
     .editor, .list-header { padding: 15px; }
+    .list-controls { grid-template-columns: 1fr 1fr; padding-inline: 15px; }
+    .list-controls .search { grid-column: 1 / -1; }
 }

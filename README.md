@@ -10,7 +10,7 @@ Com o SDK do .NET 10 ou superior, abra um terminal nesta pasta e execute:
 dotnet run --urls http://127.0.0.1:5191
 ```
 
-Abra `http://127.0.0.1:5191`. Use **Nova estação** para cadastrar, o campo de busca para consultar e as ações da tabela para editar ou excluir. `Ctrl+C` encerra a aplicação.
+Abra `http://127.0.0.1:5191`. Use **Nova estação** para cadastrar e as ações da tabela para editar ou excluir. A busca por identificação, município ou endereço pode ser combinada com o filtro por tipo e a ordenação por identificação ou município. `Ctrl+C` encerra a aplicação.
 
 A tela usa um formulário Blazor, e `StationStore.cs` guarda as estações em memória. Ao reiniciar o processo, o cadastro volta aos quatro registros de exemplo. Os campos obrigatórios e a identificação duplicada são verificações do cadastro da demonstração. As regras da coleta CIRT ficam para o projeto oficial.
 

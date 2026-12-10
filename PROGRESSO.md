@@ -6,6 +6,7 @@
 - Campos básicos alinhados à aba Informações Gerais de Estação do formulário de 2026.
 - Busca, validação de identificação duplicada e aceitação de ponto ou vírgula em coordenadas e altitude.
 - Verificado no navegador com cadastro, edição, busca, exclusão e entradas inválidas.
+- Grade com filtro por tipo e ordenação crescente ou decrescente por identificação ou município.
 
 ## Projeto oficial
 

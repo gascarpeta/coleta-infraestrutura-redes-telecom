@@ -63,14 +63,44 @@
     @{
         var all = Store.List();
         var query = search.Trim();
-        var filtered = all.Where(station => station.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
+        var matching = all.Where(station => (!selectedType.HasValue || station.Type == selectedType)
+            && (station.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
             || station.City.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || station.Address.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+            || station.Address.Contains(query, StringComparison.OrdinalIgnoreCase)));
+        var comparer = StringComparer.Create(StationDraft.DisplayCulture, ignoreCase: true);
+        var filtered = sortOrder switch
+        {
+            StationSort.CodeDescending => matching.OrderByDescending(station => station.Code, comparer).ToArray(),
+            StationSort.CityAscending => matching.OrderBy(station => station.City, comparer).ToArray(),
+            StationSort.CityDescending => matching.OrderByDescending(station => station.City, comparer).ToArray(),
+            _ => matching.ToArray()
+        };
     }
     <section class="panel listing" aria-labelledby="list-title">
         <div class="list-header">
-            <div><h2 id="list-title">Estações cadastradas</h2><p class="count">@filtered.Length de @all.Length registros</p></div>
+            <div><h2 id="list-title">Estações cadastradas</h2><p class="count" aria-live="polite">@filtered.Length de @all.Length registros</p></div>
+        </div>
+        <div class="list-controls">
             <div class="search"><label for="station-search">Buscar estações</label><input id="station-search" type="search" placeholder="Identificação, município ou endereço" @bind="search" @bind:event="oninput" /></div>
+            <div>
+                <label for="type-filter">Filtrar por tipo</label>
+                <select id="type-filter" @bind="selectedType">
+                    <option value="">Todos os tipos</option>
+                    @foreach (var type in Enum.GetValues<StationType>())
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="station-sort">Ordenar por</label>
+                <select id="station-sort" @bind="sortOrder">
+                    <option value="@StationSort.CodeAscending">Identificação (A–Z)</option>
+                    <option value="@StationSort.CodeDescending">Identificação (Z–A)</option>
+                    <option value="@StationSort.CityAscending">Município (A–Z)</option>
+                    <option value="@StationSort.CityDescending">Município (Z–A)</option>
+                </select>
+            </div>
         </div>
         <div class="table-wrap" tabindex="0" aria-label="Tabela de estações">
             <table>
@@ -95,11 +125,15 @@
 
 @code {
     private string search = "";
+    private StationType? selectedType;
+    private StationSort sortOrder;
     private string? message;
     private string? formError;
     private StationDraft? draft;
     private Guid? editId;
     private Station? pendingDelete;
+
+    private enum StationSort { CodeAscending, CodeDescending, CityAscending, CityDescending }
 
     private void StartNew() => OpenEditor(new StationDraft(), null);
 
@@ -128,6 +162,7 @@
 
         message = editId.HasValue ? "Estação atualizada." : "Estação cadastrada.";
         search = "";
+        selectedType = null;
         CloseEditor();
     }
 
