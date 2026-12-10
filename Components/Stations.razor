@@ -3,21 +3,22 @@
 
 <header class="top">
     <div class="shell top-inner">
-        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>InfraRede</div>
-        <span class="demo-label">Demonstração local</span>
+        <a class="brand" href="#inicio" aria-label="InfraRede, início"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>InfraRede</a>
+        <nav aria-label="Navegação principal"><a href="#estacoes" aria-current="page">Estações</a></nav>
     </div>
 </header>
 
-<main class="shell">
+<main class="shell" id="inicio">
     <div class="page-heading">
         <div>
-            <h1>Cadastro de estações</h1>
-            <p>Consulte e gerencie os registros da rede.</p>
+            <p class="context-label">Coleta de infraestrutura</p>
+            <h1>Cadastro de <em>estações</em></h1>
+            <p class="page-description">Consulte, cadastre e atualize as estações da sua rede de transporte.</p>
         </div>
-        <button class="primary" type="button" @onclick="StartNew" disabled="@(draft is not null || pendingDelete is not null)">+ Nova estação</button>
+        <button class="primary create-button" type="button" @onclick="StartNew" disabled="@(draft is not null || pendingDelete is not null)">Nova estação <span aria-hidden="true">↗</span></button>
     </div>
 
-    <div class="notice"><strong>Dados fictícios.</strong> Ao reiniciar a aplicação, os registros de exemplo são restaurados.</div>
+    <div class="notice"><strong>Demonstração local</strong><span>Os dados são fictícios. Os exemplos são restaurados ao reiniciar.</span></div>
 
     @if (message is not null)
     {
@@ -27,7 +28,7 @@
     @if (draft is not null)
     {
         <section class="panel editor" aria-labelledby="editor-title">
-            <h2 id="editor-title">@(editId.HasValue ? "Editar estação" : "Nova estação")</h2>
+            <h2 id="editor-title" tabindex="-1" @ref="panelTitle">@(editId.HasValue ? "Editar estação" : "Nova estação")</h2>
             <EditForm Model="draft" OnValidSubmit="Save" FormName="station-edit">
                 <DataAnnotationsValidator />
                 <div class="form-grid">
@@ -54,7 +55,7 @@
     @if (pendingDelete is not null)
     {
         <section class="panel editor" aria-labelledby="delete-title">
-            <h2 id="delete-title">Excluir estação @pendingDelete.Code?</h2>
+            <h2 id="delete-title" tabindex="-1" @ref="panelTitle">Excluir estação @pendingDelete.Code?</h2>
             <p>O registro será removido da lista da demonstração.</p>
             <div class="actions"><button class="danger" @onclick="Delete">Confirmar exclusão</button><button @onclick="() => pendingDelete = null">Cancelar</button></div>
         </section>
@@ -76,7 +77,7 @@
             _ => matching.ToArray()
         };
     }
-    <section class="panel listing" aria-labelledby="list-title">
+    <section class="panel listing" id="estacoes" aria-labelledby="list-title">
         <div class="list-header">
             <div><h2 id="list-title">Estações cadastradas</h2><p class="count" aria-live="polite">@filtered.Length de @all.Length registros</p></div>
         </div>
@@ -132,6 +133,8 @@
     private StationDraft? draft;
     private Guid? editId;
     private Station? pendingDelete;
+    private ElementReference panelTitle;
+    private bool focusPanel;
 
     private enum StationSort { CodeAscending, CodeDescending, CityAscending, CityDescending }
 
@@ -145,6 +148,7 @@
         formError = null;
         editId = id;
         draft = stationDraft;
+        focusPanel = true;
     }
 
     private void CloseEditor()
@@ -170,6 +174,16 @@
     {
         message = null;
         pendingDelete = station;
+        focusPanel = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusPanel)
+            return;
+
+        focusPanel = false;
+        await panelTitle.FocusAsync();
     }
 
     private void Delete()

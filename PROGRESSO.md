@@ -8,6 +8,7 @@
 - Verificado no navegador com cadastro, edição, busca, exclusão e entradas inválidas.
 - Grade com filtro por tipo e ordenação crescente ou decrescente por identificação ou município.
 - Testes xUnit para CRUD, identificação duplicada e limites de coordenadas. O GitHub Actions verifica compilação, testes e formatação dos arquivos C# em pull requests.
+- Interface alinhada à referência do Grupo Kafka, com Source Sans 3, paleta marfim e oliva, cabeçalho fixo e foco no formulário ao abrir uma ação da grade.
 
 ## Projeto oficial
 
