@@ -7,6 +7,7 @@
 - Busca, validação de identificação duplicada e aceitação de ponto ou vírgula em coordenadas e altitude.
 - Verificado no navegador com cadastro, edição, busca, exclusão e entradas inválidas.
 - Grade com filtro por tipo e ordenação crescente ou decrescente por identificação ou município.
+- Testes xUnit para CRUD, identificação duplicada e limites de coordenadas. O GitHub Actions verifica compilação, testes e formatação dos arquivos C# em pull requests.
 
 ## Projeto oficial
 
