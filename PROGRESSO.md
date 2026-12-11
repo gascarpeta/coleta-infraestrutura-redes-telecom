@@ -10,6 +10,7 @@
 - Testes xUnit para CRUD, identificação duplicada e limites de coordenadas. O GitHub Actions verifica compilação, testes e formatação dos arquivos C# em pull requests.
 - Interface alinhada à referência do Grupo Kafka, com Source Sans 3, paleta marfim e oliva, cabeçalho fixo e foco no formulário ao abrir uma ação da grade.
 - Identidade do projeto atualizada na interface e no título do navegador.
+- Navegação da coleta alinhada às abas Definições, Informações Gerais de Estação e Informações de Enlaces da planilha. Os exemplos de prestadora, fornecedores e enlaces são apenas de consulta.
 
 ## Projeto oficial
 

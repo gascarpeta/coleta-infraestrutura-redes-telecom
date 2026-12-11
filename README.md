@@ -2,7 +2,7 @@
 
 Projeto de software para cadastrar, validar e exportar dados da Coleta de Infraestrutura de Redes de Transporte (CIRT). O escopo contempla autenticação, acesso multiempresa, estações, fornecedores, enlaces, validação, planilhas e diagrama KMZ. Veja o [escopo completo](docs/escopo.md).
 
-A versão atual é uma demonstração local em C# e Blazor Server com .NET 10. Inclui cadastro, busca, edição e exclusão de estações fictícias.
+A versão atual é uma demonstração local em C# e Blazor Server com .NET 10. A navegação segue a planilha de 2026. O CRUD de estações funciona com dados fictícios, e a prestadora, os fornecedores e os enlaces aparecem como exemplos para conferir a estrutura.
 
 ## Executar
 

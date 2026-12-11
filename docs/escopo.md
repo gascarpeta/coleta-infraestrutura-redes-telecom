@@ -2,6 +2,12 @@
 
 A **Coleta de Infraestrutura de Redes de Telecom** é um projeto de software para preencher, validar e exportar a Coleta de Infraestrutura de Redes de Transporte. A interface será em português do Brasil e terá como referência visual a tipografia, as cores e a navegação do site do Grupo Kafka. A marca e os dados de exemplo são do próprio projeto e fictícios.
 
+## Como o formulário vira uma interface web
+
+Na aba **Coleta de dados**, a navegação segue as três abas visíveis do formulário de 2026. **Definições** vira uma página de ajuda e orienta os rótulos dos campos. **Informações Gerais de Estação** agrupa prestadora, fornecedores, estações e equipamentos de radiofrequência, seguindo a ordem dos cabeçalhos da linha 24. **Informações de Enlaces** segue os cabeçalhos da linha 11, com origem, destino, meio, CNPJ da proprietária, swap, capacidade, abertura, localidades, WKT e SRID. A aba oculta **Lista** fornece opções aos seletores, como tipos de estação, meios de acesso e respostas S/N.
+
+O site usa os mesmos registros da coleta para a grade editável, as escolhas de origem e destino, a validação e o mapa. Os arquivos de planilha permitem importar e exportar a coleta. O WKT e os arquivos KML/KMZ alimentam o desenho dos percursos e a geração do KMZ para Google Earth.
+
 ## Acesso e painel
 
 - Cadastro, login e recuperação de senha, com perfis de administrador e colaborador.
