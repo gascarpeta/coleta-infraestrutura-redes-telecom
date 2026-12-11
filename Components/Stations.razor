@@ -3,103 +3,188 @@
 
 <header class="top">
     <div class="shell top-inner">
-        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>InfraRede</div>
-        <span class="demo-label">Demonstração local</span>
+        <a class="brand" href="#inicio" aria-label="@($"{ProjectIdentity.Name}, início")"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>@ProjectIdentity.Acronym</a>
+        <nav aria-label="Navegação principal"><a href="#coleta" aria-current="page">Coleta de dados</a></nav>
     </div>
 </header>
 
-<main class="shell">
+<main class="shell" id="inicio">
     <div class="page-heading">
         <div>
-            <h1>Cadastro de estações</h1>
-            <p>Consulte e gerencie os registros da rede.</p>
+            <p class="context-label">@ProjectIdentity.Name</p>
+            <h1>Coleta de <em>dados</em></h1>
+            <p class="page-description">Consulte a estrutura do formulário CIRT e gerencie as estações da rede.</p>
         </div>
-        <button class="primary" type="button" @onclick="StartNew" disabled="@(draft is not null || pendingDelete is not null)">+ Nova estação</button>
+        @if (section == CollectionSection.Stations)
+        {
+            <button class="primary create-button" type="button" @onclick="StartNew" disabled="@(draft is not null || pendingDelete is not null)">Nova estação <span aria-hidden="true">↗</span></button>
+        }
     </div>
 
-    <div class="notice"><strong>Dados fictícios.</strong> Ao reiniciar a aplicação, os registros de exemplo são restaurados.</div>
+    <div class="notice"><strong>Demonstração local</strong><span>Os dados são fictícios. Os exemplos são restaurados ao reiniciar.</span></div>
 
-    @if (message is not null)
-    {
-        <p class="feedback" role="status">@message</p>
-    }
+    <nav class="collection-nav" id="coleta" aria-label="Abas do formulário CIRT">
+        <button type="button" aria-pressed="@(section == CollectionSection.Definitions ? "true" : "false")" @onclick="() => section = CollectionSection.Definitions">Definições</button>
+        <button type="button" aria-pressed="@(section == CollectionSection.Stations ? "true" : "false")" @onclick="() => section = CollectionSection.Stations">Informações Gerais de Estação</button>
+        <button type="button" aria-pressed="@(section == CollectionSection.Links ? "true" : "false")" @onclick="() => section = CollectionSection.Links">Informações de Enlaces</button>
+    </nav>
 
-    @if (draft is not null)
-    {
-        <section class="panel editor" aria-labelledby="editor-title">
-            <h2 id="editor-title">@(editId.HasValue ? "Editar estação" : "Nova estação")</h2>
-            <EditForm Model="draft" OnValidSubmit="Save" FormName="station-edit">
-                <DataAnnotationsValidator />
-                <div class="form-grid">
-                    <div><label for="code">Identificação</label><InputText id="code" @bind-Value="draft.Code" maxlength="24" /><ValidationMessage For="() => draft.Code" /></div>
-                    <div><label for="address">Endereço da estação</label><InputText id="address" @bind-Value="draft.Address" maxlength="120" placeholder="Logradouro, número e bairro" /><ValidationMessage For="() => draft.Address" /></div>
-                    <div><label for="city">Município / UF</label><InputText id="city" @bind-Value="draft.City" maxlength="70" /><ValidationMessage For="() => draft.City" /></div>
-                    <div><label for="cep">CEP</label><InputText id="cep" @bind-Value="draft.Cep" inputmode="numeric" maxlength="9" /><ValidationMessage For="() => draft.Cep" /></div>
-                    <div><label for="latitude">Latitude (graus decimais)</label><InputText id="latitude" @bind-Value="draft.Latitude" inputmode="decimal" placeholder="Ex.: -23,1234" /><ValidationMessage For="() => draft.Latitude" /></div>
-                    <div><label for="longitude">Longitude (graus decimais)</label><InputText id="longitude" @bind-Value="draft.Longitude" inputmode="decimal" placeholder="Ex.: -51,1234" /><ValidationMessage For="() => draft.Longitude" /></div>
-                    <div><label for="altitude">Altitude (m)</label><InputText id="altitude" @bind-Value="draft.Altitude" inputmode="decimal" /><ValidationMessage For="() => draft.Altitude" /></div>
-                    <div><label for="type">Tipo de estação</label><InputSelect id="type" @bind-Value="draft.Type">
-                        @foreach (var type in Enum.GetValues<StationType>()) { <option value="@type">@type</option> }
-                    </InputSelect></div>
-                    <div><label for="access">Meio de acesso do assinante</label><InputSelect id="access" @bind-Value="draft.Access">
-                        @foreach (var access in Enum.GetValues<AccessMethod>()) { <option value="@access">@AccessLabel(access)</option> }
-                    </InputSelect></div>
+    <div hidden="@(section != CollectionSection.Stations)">
+        <section class="panel editor collection-context" aria-labelledby="context-title">
+            <div><h2 id="context-title">Prestadora declarante</h2><dl><dt>Razão social</dt><dd>Telecom Demonstração</dd><dt>CNPJ</dt><dd>00.000.000/0000-00</dd></dl></div>
+            <div><h2>Fornecedores de link</h2><dl><dt>Razão social</dt><dd>Enlace Demonstração</dd><dt>CNPJ</dt><dd>00.000.000/0000-00</dd><dt>Endereço</dt><dd>Av. Exemplo, 100 · Vila Ilustrativa / PR</dd></dl></div>
+            <p class="context-note">Exemplos para visualizar o formulário. O cadastro desses dados entra na etapa de coleta.</p>
+        </section>
+
+        @if (message is not null)
+        {
+            <p class="feedback" role="status">@message</p>
+        }
+
+        @if (draft is not null)
+        {
+            <section class="panel editor" aria-labelledby="editor-title">
+                <h2 id="editor-title" tabindex="-1" @ref="panelTitle">@(editId.HasValue ? "Editar estação" : "Nova estação")</h2>
+                <EditForm Model="draft" OnValidSubmit="Save" FormName="station-edit">
+                    <DataAnnotationsValidator />
+                    <div class="form-grid">
+                        <div><label for="code">Identificação</label><InputText id="code" @bind-Value="draft.Code" maxlength="24" /><ValidationMessage For="() => draft.Code" /></div>
+                        <div><label for="address">Endereço da estação</label><InputText id="address" @bind-Value="draft.Address" maxlength="120" placeholder="Logradouro, número e bairro" /><ValidationMessage For="() => draft.Address" /></div>
+                        <div><label for="city">Município / UF</label><InputText id="city" @bind-Value="draft.City" maxlength="70" /><ValidationMessage For="() => draft.City" /></div>
+                        <div><label for="cep">CEP</label><InputText id="cep" @bind-Value="draft.Cep" inputmode="numeric" maxlength="9" /><ValidationMessage For="() => draft.Cep" /></div>
+                        <div><label for="latitude">Latitude (graus decimais)</label><InputText id="latitude" @bind-Value="draft.Latitude" inputmode="decimal" placeholder="Ex.: -23,1234" /><ValidationMessage For="() => draft.Latitude" /></div>
+                        <div><label for="longitude">Longitude (graus decimais)</label><InputText id="longitude" @bind-Value="draft.Longitude" inputmode="decimal" placeholder="Ex.: -51,1234" /><ValidationMessage For="() => draft.Longitude" /></div>
+                        <div><label for="altitude">Altitude (m)</label><InputText id="altitude" @bind-Value="draft.Altitude" inputmode="decimal" /><ValidationMessage For="() => draft.Altitude" /></div>
+                        <div><label for="type">Tipo de estação</label><InputSelect id="type" @bind-Value="draft.Type">
+                            @foreach (var type in Enum.GetValues<StationType>()) { <option value="@type">@type</option> }
+                        </InputSelect></div>
+                        <div><label for="access">Meio de acesso do assinante</label><InputSelect id="access" @bind-Value="draft.Access">
+                            @foreach (var access in Enum.GetValues<AccessMethod>()) { <option value="@access">@AccessLabel(access)</option> }
+                        </InputSelect></div>
+                    </div>
+                    @if (formError is not null) { <p class="error" role="alert">@formError</p> }
+                    <div class="actions"><button class="primary" type="submit">Salvar estação</button><button type="button" @onclick="CloseEditor">Cancelar</button></div>
+                </EditForm>
+            </section>
+        }
+
+        @if (pendingDelete is not null)
+        {
+            <section class="panel editor" aria-labelledby="delete-title">
+                <h2 id="delete-title" tabindex="-1" @ref="panelTitle">Excluir estação @pendingDelete.Code?</h2>
+                <p>O registro será removido da lista da demonstração.</p>
+                <div class="actions"><button class="danger" @onclick="Delete">Confirmar exclusão</button><button @onclick="() => pendingDelete = null">Cancelar</button></div>
+            </section>
+        }
+
+        @{
+            var all = Store.List();
+            var query = search.Trim();
+            var matching = all.Where(station => (!selectedType.HasValue || station.Type == selectedType)
+                && (station.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || station.City.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || station.Address.Contains(query, StringComparison.OrdinalIgnoreCase)));
+            var comparer = StringComparer.Create(StationDraft.DisplayCulture, ignoreCase: true);
+            var filtered = sortOrder switch
+            {
+                StationSort.CodeDescending => matching.OrderByDescending(station => station.Code, comparer).ToArray(),
+                StationSort.CityAscending => matching.OrderBy(station => station.City, comparer).ToArray(),
+                StationSort.CityDescending => matching.OrderByDescending(station => station.City, comparer).ToArray(),
+                _ => matching.ToArray()
+            };
+        }
+        <section class="panel listing" id="estacoes" aria-labelledby="list-title">
+            <div class="list-header">
+                <div><h2 id="list-title">Estações cadastradas</h2><p class="count" aria-live="polite">@filtered.Length de @all.Length registros</p></div>
+            </div>
+            <div class="list-controls">
+                <div class="search"><label for="station-search">Buscar estações</label><input id="station-search" type="search" placeholder="Identificação, município ou endereço" @bind="search" @bind:event="oninput" /></div>
+                <div>
+                    <label for="type-filter">Filtrar por tipo</label>
+                    <select id="type-filter" @bind="selectedType">
+                        <option value="">Todos os tipos</option>
+                        @foreach (var type in Enum.GetValues<StationType>())
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
                 </div>
-                @if (formError is not null) { <p class="error" role="alert">@formError</p> }
-                <div class="actions"><button class="primary" type="submit">Salvar estação</button><button type="button" @onclick="CloseEditor">Cancelar</button></div>
-            </EditForm>
+                <div>
+                    <label for="station-sort">Ordenar por</label>
+                    <select id="station-sort" @bind="sortOrder">
+                        <option value="@StationSort.CodeAscending">Identificação (A–Z)</option>
+                        <option value="@StationSort.CodeDescending">Identificação (Z–A)</option>
+                        <option value="@StationSort.CityAscending">Município (A–Z)</option>
+                        <option value="@StationSort.CityDescending">Município (Z–A)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap" tabindex="0" aria-label="Tabela de estações">
+                <table>
+                    <thead><tr><th scope="col">Estação</th><th scope="col">Endereço da estação</th><th scope="col">Município / UF</th><th scope="col">CEP</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Altitude (m)</th><th scope="col">Tipo de estação</th><th scope="col">Meio de acesso do assinante</th><th scope="col">Ações</th></tr></thead>
+                    <tbody>
+                        @foreach (var station in filtered)
+                        {
+                            <tr @key="station.Id">
+                                <th scope="row">@station.Code</th><td>@station.Address</td><td>@station.City</td><td>@station.Cep</td><td>@FormatDecimal(station.Latitude)</td><td>@FormatDecimal(station.Longitude)</td><td>@FormatDecimal(station.Altitude)</td><td>@station.Type</td><td>@AccessLabel(station.Access)</td>
+                                <td class="row-actions"><button type="button" aria-label="Editar @station.Code" @onclick="() => StartEdit(station)" disabled="@(draft is not null || pendingDelete is not null)">Editar</button><button type="button" class="delete-link" aria-label="Excluir @station.Code" @onclick="() => AskDelete(station)" disabled="@(draft is not null || pendingDelete is not null)">Excluir</button></td>
+                            </tr>
+                        }
+                        @if (filtered.Length == 0)
+                        {
+                            <tr><td class="empty" colspan="10">Nenhuma estação encontrada.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </section>
-    }
+    </div>
 
-    @if (pendingDelete is not null)
+    @if (section == CollectionSection.Definitions)
     {
-        <section class="panel editor" aria-labelledby="delete-title">
-            <h2 id="delete-title">Excluir estação @pendingDelete.Code?</h2>
-            <p>O registro será removido da lista da demonstração.</p>
-            <div class="actions"><button class="danger" @onclick="Delete">Confirmar exclusão</button><button @onclick="() => pendingDelete = null">Cancelar</button></div>
+        <section class="panel editor" aria-labelledby="definitions-title">
+            <h2 id="definitions-title">Definições do formulário</h2>
+            <dl class="definition-list">
+                <dt>Prestadora declarante</dt><dd>Empresa que declara as informações da infraestrutura, identificada por razão social e CNPJ.</dd>
+                <dt>Estação</dt><dd>Registro identificado por um código único, com endereço, município/UF, CEP, coordenadas, altitude, tipo de estação e meio de acesso do assinante.</dd>
+                <dt>Equipamentos de radiofrequência</dt><dd>O formulário tem um grupo próprio para faixa, modelo ou homologação do rádio e da antena, e altura da antena em metros.</dd>
+                <dt>Enlace</dt><dd>Conexão entre duas pontas cadastradas, com informações de meio, propriedade, capacidade e percurso.</dd>
+                <dt>WKT e SRID</dt><dd>O WKT registra a geometria do percurso, na ordem longitude e latitude. O SRID identifica o sistema de referência das coordenadas.</dd>
+            </dl>
         </section>
     }
 
-    @{
-        var all = Store.List();
-        var query = search.Trim();
-        var filtered = all.Where(station => station.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || station.City.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || station.Address.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+    @if (section == CollectionSection.Links)
+    {
+        <section class="panel listing" aria-labelledby="links-title">
+            <div class="list-header"><h2 id="links-title">Informações de Enlaces</h2><p class="count">Exemplo fictício para visualização das colunas.</p></div>
+            <div class="table-wrap" tabindex="0" aria-label="Tabela de enlaces de exemplo">
+                <table class="link-preview">
+                    <thead><tr>
+                        <th scope="col">Estação transmissora</th><th scope="col">Estação receptora</th><th scope="col">Meio do enlace</th><th scope="col">CNPJ da proprietária do enlace</th><th scope="col">Swap</th><th scope="col">Capacidade disponível (Gbps)</th><th scope="col">Abertura para transporte?</th><th scope="col">Enlace interliga localidades?</th><th scope="col">WKT LINESTRING</th><th scope="col">SRID</th>
+                    </tr></thead>
+                    <tbody><tr><th scope="row">EST-EX-01</th><td>EST-EX-02</td><td>fibra</td><td>00.000.000/0000-00</td><td>N</td><td>0,1</td><td>N</td><td>S</td><td><code>LINESTRING (-51.1234 -23.1234, -51.2345 -23.2345)</code></td><td>4326</td></tr></tbody>
+                </table>
+            </div>
+        </section>
     }
-    <section class="panel listing" aria-labelledby="list-title">
-        <div class="list-header">
-            <div><h2 id="list-title">Estações cadastradas</h2><p class="count">@filtered.Length de @all.Length registros</p></div>
-            <div class="search"><label for="station-search">Buscar estações</label><input id="station-search" type="search" placeholder="Identificação, município ou endereço" @bind="search" @bind:event="oninput" /></div>
-        </div>
-        <div class="table-wrap" tabindex="0" aria-label="Tabela de estações">
-            <table>
-                <thead><tr><th scope="col">Estação</th><th scope="col">Endereço da estação</th><th scope="col">Município / UF</th><th scope="col">CEP</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Altitude (m)</th><th scope="col">Tipo de estação</th><th scope="col">Meio de acesso do assinante</th><th scope="col">Ações</th></tr></thead>
-                <tbody>
-                    @foreach (var station in filtered)
-                    {
-                        <tr @key="station.Id">
-                            <th scope="row">@station.Code</th><td>@station.Address</td><td>@station.City</td><td>@station.Cep</td><td>@FormatDecimal(station.Latitude)</td><td>@FormatDecimal(station.Longitude)</td><td>@FormatDecimal(station.Altitude)</td><td>@station.Type</td><td>@AccessLabel(station.Access)</td>
-                            <td class="row-actions"><button type="button" aria-label="Editar @station.Code" @onclick="() => StartEdit(station)" disabled="@(draft is not null || pendingDelete is not null)">Editar</button><button type="button" class="delete-link" aria-label="Excluir @station.Code" @onclick="() => AskDelete(station)" disabled="@(draft is not null || pendingDelete is not null)">Excluir</button></td>
-                        </tr>
-                    }
-                    @if (filtered.Length == 0)
-                    {
-                        <tr><td class="empty" colspan="10">Nenhuma estação encontrada.</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </section>
 </main>
 
 @code {
     private string search = "";
+    private StationType? selectedType;
+    private StationSort sortOrder;
     private string? message;
     private string? formError;
     private StationDraft? draft;
     private Guid? editId;
     private Station? pendingDelete;
+    private ElementReference panelTitle;
+    private bool focusPanel;
+    private CollectionSection section = CollectionSection.Stations;
+
+    private enum StationSort { CodeAscending, CodeDescending, CityAscending, CityDescending }
+    private enum CollectionSection { Definitions, Stations, Links }
 
     private void StartNew() => OpenEditor(new StationDraft(), null);
 
@@ -111,6 +196,7 @@
         formError = null;
         editId = id;
         draft = stationDraft;
+        focusPanel = true;
     }
 
     private void CloseEditor()
@@ -128,6 +214,7 @@
 
         message = editId.HasValue ? "Estação atualizada." : "Estação cadastrada.";
         search = "";
+        selectedType = null;
         CloseEditor();
     }
 
@@ -135,6 +222,16 @@
     {
         message = null;
         pendingDelete = station;
+        focusPanel = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusPanel)
+            return;
+
+        focusPanel = false;
+        await panelTitle.FocusAsync();
     }
 
     private void Delete()

@@ -1,0 +1,27 @@
+name: Verificação .NET
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restaurar dependências
+        run: dotnet restore Tests/InfraRede.Demo.Tests.csproj
+      - name: Compilar aplicação e testes
+        run: dotnet build Tests/InfraRede.Demo.Tests.csproj --no-restore
+      - name: Rodar testes
+        run: dotnet test Tests/InfraRede.Demo.Tests.csproj --no-build
+      - name: Verificar formatação
+        run: |
+          dotnet format whitespace InfraRede.Demo.csproj --verify-no-changes --no-restore
+          dotnet format whitespace Tests/InfraRede.Demo.Tests.csproj --verify-no-changes --no-restore

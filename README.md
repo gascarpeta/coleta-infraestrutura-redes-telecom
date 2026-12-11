@@ -1,6 +1,8 @@
-# InfraRede | Demonstração de cadastro de estações
+# Coleta de Infraestrutura de Redes de Telecom (CIRT)
 
-Demonstração local em C# e Blazor Server com .NET 10. Inclui cadastro, busca, edição e exclusão de estações fictícias.
+Projeto de software que ajuda provedores de telecomunicações a preparar a coleta anual de infraestrutura de redes de transporte antes do envio à Anatel. O escopo contempla autenticação, acesso multiempresa, estações, fornecedores, enlaces, validação, planilhas de trabalho, diagrama KMZ e exportação CSV para envio. Veja o [escopo completo](docs/escopo.md).
+
+A versão atual é uma demonstração local em C# e Blazor Server com .NET 10. A navegação segue a planilha de 2026. O CRUD de estações funciona com dados fictícios, e a prestadora, os fornecedores e os enlaces aparecem como exemplos para conferir a estrutura.
 
 ## Executar
 
@@ -10,7 +12,7 @@ Com o SDK do .NET 10 ou superior, abra um terminal nesta pasta e execute:
 dotnet run --urls http://127.0.0.1:5191
 ```
 
-Abra `http://127.0.0.1:5191`. Use **Nova estação** para cadastrar, o campo de busca para consultar e as ações da tabela para editar ou excluir. `Ctrl+C` encerra a aplicação.
+Abra `http://127.0.0.1:5191`. Use **Nova estação** para cadastrar e as ações da tabela para editar ou excluir. A busca por identificação, município ou endereço pode ser combinada com o filtro por tipo e a ordenação por identificação ou município. `Ctrl+C` encerra a aplicação.
 
 A tela usa um formulário Blazor, e `StationStore.cs` guarda as estações em memória. Ao reiniciar o processo, o cadastro volta aos quatro registros de exemplo. Os campos obrigatórios e a identificação duplicada são verificações do cadastro da demonstração. As regras da coleta CIRT ficam para o projeto oficial.
 
