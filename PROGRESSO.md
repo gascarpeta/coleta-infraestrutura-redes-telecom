@@ -14,4 +14,8 @@
 
 ## Projeto oficial
 
-O [escopo completo](docs/escopo.md) descreve o projeto de software. A primeira sessão começa com revisão e aprovação do plano. A demonstração ainda não inclui autenticação, banco de dados, enlaces, exportação ou o validador da coleta. O suporte ao formulário legado `.xls` precisa ser definido antes de implementar a importação.
+O [escopo completo](docs/escopo.md) descreve o projeto de software. A demonstração ainda não inclui autenticação, banco de dados, cadastro de enlaces, exportação ou o validador da coleta.
+
+Em 11 de dezembro de 2026, foi preparado o [plano de implementação](docs/plano-implementacao.md) para aprovação. Ele define a primeira entrega e documenta os critérios para substituir os dados ilustrativos por uma rede fictícia coerente. A compatibilidade com `.xls` e os leiautes da Anatel aplicáveis ao ano-base seguem pendentes de confirmação.
+
+Os quatro testes do CRUD passaram nesta sessão. A rede fictícia e os arquivos de envio ainda precisam ser implementados e verificados.
