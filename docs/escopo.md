@@ -8,6 +8,17 @@ Na aba **Coleta de dados**, a navegação segue as três abas visíveis do formu
 
 O site usa os mesmos registros da coleta para a grade editável, as escolhas de origem e destino, a validação e o mapa. Os arquivos de planilha permitem importar e exportar a coleta. O WKT e os arquivos KML/KMZ alimentam o desenho dos percursos e a geração do KMZ para Google Earth.
 
+## Preparação dos arquivos para envio à Anatel
+
+A CIRT ajuda o provedor a reunir, conferir e preparar os dados antes do envio pelo Sistema Coleta de Dados Anatel. A planilha é um formato de trabalho da equipe e o KMZ apoia a conferência visual. A exportação para envio segue um leiaute próprio.
+
+- O manual associado ao Despacho Decisório nº 3/2024/SUE prevê arquivos CSV com UTF-8 com BOM, campos separados por `;` e linhas terminadas em CRLF. A implementação deve conferir a versão dos leiautes e listas oficiais aplicável ao ano-base.
+- Preparar primeiro o CSV de **Estações**. Preparar os arquivos de **Enlaces Próprios** e **Enlaces Contratados** conforme os indicadores das estações. Uma estação deve indicar pelo menos um tipo de enlace, incluindo o caso de satélite. Os arquivos de enlaces referenciam IDs cadastrados no arquivo de estações.
+- Mapear os campos da interface para os campos oficiais. O arquivo de estações exige coordenadas em SIRGAS 2000 e o código de município do IBGE quando aplicável. O arquivo de enlaces próprios inclui o percurso WKT e seu SRID. O leiaute de enlaces contratados identifica a prestadora fornecedora pelo CNPJ e dispensa a topologia da rede.
+- Mostrar pendências por estação ou enlace antes da exportação. O provedor confere os arquivos e realiza o envio no sistema da Anatel na ordem indicada pelo manual.
+
+[Página da coleta de infraestrutura de transporte da Anatel](https://www.gov.br/anatel/pt-br/dados/infraestrutura/coleta-de-dados-de-infraestrutura-de-transporte)
+
 ## Acesso e painel
 
 - Cadastro, login e recuperação de senha, com perfis de administrador e colaborador.
@@ -62,12 +73,12 @@ As telas internas da coleta contêm três abas: **Coleta de dados**, **Diagrama 
 - .NET 10, ASP.NET Core e Blazor com renderização interativa no servidor. Projetos Web, Application, Domain, Infrastructure e Tests.
 - EF Core, Npgsql/PostgreSQL e ASP.NET Core Identity. FluentValidation para regras de entrada, NetTopologySuite para WKT e ProjNet para SRID.
 - Leaflet e File System Access API via JS interop. ClosedXML para planilhas e bibliotecas do .NET para KML/KMZ. xUnit e Playwright for .NET para testes.
-- Repositório GitHub privado com `main`, `develop` e branches de mudança. PRs com verificação de compilação, testes e formatação. Segredos em user-secrets no desenvolvimento e em variáveis de ambiente em produção.
+- Repositório GitHub público com `main`, `develop` e branches de mudança. PRs com verificação de compilação, testes e formatação. O código e os exemplos públicos usam dados fictícios. Segredos em user-secrets no desenvolvimento e em variáveis de ambiente em produção.
 
 1. Revisar e aprovar o plano, definir arquitetura, dados, projeto base e documentação.
 2. Implementar autenticação, isolamento multiempresa e painel.
 3. Implementar estações, fornecedores e a grade de estações.
 4. Implementar enlaces, mapa, WKT e SRID.
 5. Implementar as regras de validação com testes.
-6. Implementar KMZ/KML, pasta local e operações com planilhas.
+6. Implementar KMZ/KML, pasta local, operações com planilhas e exportação CSV nos leiautes de envio.
 7. Verificar os fluxos de ponta a ponta, revisar segurança e documentação, preparar o deploy e a versão `v0.1.0`.

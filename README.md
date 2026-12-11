@@ -1,6 +1,6 @@
 # Coleta de Infraestrutura de Redes de Telecom (CIRT)
 
-Projeto de software para cadastrar, validar e exportar dados da Coleta de Infraestrutura de Redes de Transporte (CIRT). O escopo contempla autenticação, acesso multiempresa, estações, fornecedores, enlaces, validação, planilhas e diagrama KMZ. Veja o [escopo completo](docs/escopo.md).
+Projeto de software que ajuda provedores de telecomunicações a preparar a coleta anual de infraestrutura de redes de transporte antes do envio à Anatel. O escopo contempla autenticação, acesso multiempresa, estações, fornecedores, enlaces, validação, planilhas de trabalho, diagrama KMZ e exportação CSV para envio. Veja o [escopo completo](docs/escopo.md).
 
 A versão atual é uma demonstração local em C# e Blazor Server com .NET 10. A navegação segue a planilha de 2026. O CRUD de estações funciona com dados fictícios, e a prestadora, os fornecedores e os enlaces aparecem como exemplos para conferir a estrutura.
 
