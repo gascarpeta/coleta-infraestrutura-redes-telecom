@@ -1,4 +1,4 @@
-# Progresso do InfraRede
+# Progresso da Coleta de Infraestrutura de Redes de Telecom
 
 ## Demonstração
 
@@ -9,7 +9,8 @@
 - Grade com filtro por tipo e ordenação crescente ou decrescente por identificação ou município.
 - Testes xUnit para CRUD, identificação duplicada e limites de coordenadas. O GitHub Actions verifica compilação, testes e formatação dos arquivos C# em pull requests.
 - Interface alinhada à referência do Grupo Kafka, com Source Sans 3, paleta marfim e oliva, cabeçalho fixo e foco no formulário ao abrir uma ação da grade.
+- Identidade do projeto atualizada na interface e no título do navegador.
 
 ## Projeto oficial
 
-A primeira sessão começa com revisão e aprovação do plano. A demonstração ainda não inclui autenticação, banco de dados, enlaces, exportação ou o validador da coleta. O suporte ao formulário legado `.xls` precisa ser definido antes de implementar a importação.
+O [escopo completo](docs/escopo.md) descreve o projeto de software. A primeira sessão começa com revisão e aprovação do plano. A demonstração ainda não inclui autenticação, banco de dados, enlaces, exportação ou o validador da coleta. O suporte ao formulário legado `.xls` precisa ser definido antes de implementar a importação.

@@ -1,0 +1,67 @@
+# Escopo do projeto CIRT
+
+A **Coleta de Infraestrutura de Redes de Telecom** é um projeto de software para preencher, validar e exportar a Coleta de Infraestrutura de Redes de Transporte. A interface será em português do Brasil e terá como referência visual a tipografia, as cores e a navegação do site do Grupo Kafka. A marca e os dados de exemplo são do próprio projeto e fictícios.
+
+## Acesso e painel
+
+- Cadastro, login e recuperação de senha, com perfis de administrador e colaborador.
+- Isolamento entre empresas, com testes que demonstram que uma conta acessa apenas os dados da empresa autorizada.
+- Painel com coletas por ano-base, percentual de preenchimento e status de rascunho, com pendências ou validada. Permitir duplicar a coleta do ano anterior.
+- Tela de plano ilustrativa, sem assinatura, cobrança ou integração de pagamento.
+
+## Coleta de dados
+
+- Formulário em etapas, com autosalvamento, máscaras e ajuda contextual. Cadastro da prestadora declarante por razão social e CNPJ. Cadastro de múltiplos fornecedores de link por razão social, CNPJ e endereço.
+- Estações com identificação única, logradouro, número, bairro, município/UF, CEP, latitude, longitude, altitude, tipo e meio de acesso. Município em branco somente para área não mapeada pelo IBGE. Coordenadas em graus decimais, aceitando ponto ou vírgula e exibindo vírgula na planilha.
+- Tipos de estação: Própria, Terceira, Virtual e Nuvem. Meios de acesso e de enlace: `cabo_coaxial`, `cabo_metalico`, `fibra`, `radio` e `satelite`.
+- Para radiofrequência no atendimento ou no enlace, registrar faixa, modelo/homologação do rádio, modelo/homologação da antena e altura da antena em relação ao solo. Aceitar número de homologação ou modelo e fabricante, conforme o formulário de referência. As opções são 902–907,5 MHz, 915–928 MHz, 2400–2483,5 MHz, 5150–5350 MHz, 5725–5850 MHz e `FREQ. LICENCIADA`, com aviso de licenciamento para esta última.
+- Enlaces com estação transmissora e receptora selecionadas entre estações e fornecedores cadastrados, meio, CNPJ da proprietária, swap (S/N), capacidade instalada disponível em Gbps, abertura para transporte (S/N) e indicação de interligação de localidades (S/N). Para enlace próprio, usar o CNPJ da prestadora. Exemplo de conversão: 100 Mbps correspondem a 0,1 Gbps.
+- Percurso com WKT `LINESTRING` e SRID. Permitir desenhar no mapa, colar WKT ou importar KML/KMZ. A ordem no WKT é longitude e latitude.
+- Importar e exportar `.xlsx` com as abas **Informações Gerais de Estação** e **Informações de Enlaces**, usando os campos do formulário. O arquivo legado fornecido é `.xls`; decidir a estratégia de compatibilidade antes de implementar a importação.
+
+## Validação da coleta
+
+O botão **Validar CIRT** executa regras determinísticas em C#, com indicação do campo na tela. Cada ocorrência informa código, aba, linha, campo, valor, problema e formato esperado. O resultado lista as ocorrências e leva ao campo correspondente. Os valores digitados são preservados. O status **Validada** indica consistência com as regras implementadas; a interface informa que o status não representa homologação da Anatel.
+
+Erros bloqueiam o status **Validada**.
+
+- Campo obrigatório vazio ou valor fora de uma lista permitida.
+- CNPJ com formato ou dígitos verificadores inválidos, CEP sem oito dígitos, latitude fora de −90 a 90 ou longitude fora de −180 a 180.
+- Identificação de estação repetida.
+- Enlace com ponta inexistente ou ligando a estação a ela mesma.
+- WKT inválido ou extremidades do percurso acima da distância permitida das estações. Tolerância configurável, com padrão de 100 m.
+
+Avisos pedem conferência.
+
+- Coordenada fora do Brasil.
+- Estação isolada ou sem rota até um fornecedor, por análise do grafo e destaque no mapa.
+- Enlace duplicado.
+- Indicador de interligação de localidades incoerente com os municípios das pontas.
+
+O módulo de validação terá testes para casos válidos e inválidos e documentação em `docs/regras.md`. Qualquer regra que dependa de norma fora do material fornecido ficará registrada como ponto a confirmar.
+
+## Diagrama KMZ
+
+- Mapa com pinos por tipo de estação, linhas por meio de enlace e legenda.
+- Exportação para Google Earth em KMZ, com KML organizado em pastas de estações, fornecedores e enlaces por meio. Incluir balões com dados e estilos por cor.
+- Suportar SRIDs 4326 e 4674, com conversão para WGS84 quando necessário. Informar estações e fornecedores que ficaram fora por falta de coordenadas.
+- No Chrome e no Edge, permitir que o usuário escolha a pasta e salve o KMZ em `REDE - INFRAESTRUTURA` pela File System Access API. Nos demais navegadores, baixar um ZIP com a mesma estrutura de pasta.
+
+## Grade de estações
+
+As telas internas da coleta contêm três abas: **Coleta de dados**, **Diagrama KMZ** e **Cadastro de estações**. O cadastro usa uma grade com edição em célula, filtros, ordenação, colagem de múltiplas linhas e exportação `.xlsx`. A grade e o formulário exibem a mesma base de dados de estações.
+
+## Stack e etapas de entrega
+
+- .NET 10, ASP.NET Core e Blazor com renderização interativa no servidor. Projetos Web, Application, Domain, Infrastructure e Tests.
+- EF Core, Npgsql/PostgreSQL e ASP.NET Core Identity. FluentValidation para regras de entrada, NetTopologySuite para WKT e ProjNet para SRID.
+- Leaflet e File System Access API via JS interop. ClosedXML para planilhas e bibliotecas do .NET para KML/KMZ. xUnit e Playwright for .NET para testes.
+- Repositório GitHub privado com `main`, `develop` e branches de mudança. PRs com verificação de compilação, testes e formatação. Segredos em user-secrets no desenvolvimento e em variáveis de ambiente em produção.
+
+1. Revisar e aprovar o plano, definir arquitetura, dados, projeto base e documentação.
+2. Implementar autenticação, isolamento multiempresa e painel.
+3. Implementar estações, fornecedores e a grade de estações.
+4. Implementar enlaces, mapa, WKT e SRID.
+5. Implementar as regras de validação com testes.
+6. Implementar KMZ/KML, pasta local e operações com planilhas.
+7. Verificar os fluxos de ponta a ponta, revisar segurança e documentação, preparar o deploy e a versão `v0.1.0`.

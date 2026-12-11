@@ -3,7 +3,7 @@
 
 <header class="top">
     <div class="shell top-inner">
-        <a class="brand" href="#inicio" aria-label="InfraRede, início"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>InfraRede</a>
+        <a class="brand" href="#inicio" aria-label="@($"{ProjectIdentity.Name}, início")"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>@ProjectIdentity.Acronym</a>
         <nav aria-label="Navegação principal"><a href="#estacoes" aria-current="page">Estações</a></nav>
     </div>
 </header>
@@ -11,7 +11,7 @@
 <main class="shell" id="inicio">
     <div class="page-heading">
         <div>
-            <p class="context-label">Coleta de infraestrutura</p>
+            <p class="context-label">@ProjectIdentity.Name</p>
             <h1>Cadastro de <em>estações</em></h1>
             <p class="page-description">Consulte, cadastre e atualize as estações da sua rede de transporte.</p>
         </div>
